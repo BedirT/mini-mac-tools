@@ -32,6 +32,10 @@ Scores presents every candidate together. Grain applies the fidelity gate
 before ranking and clearly separates **Looks**, **How Close**, and the combined
 **Overall** index.
 
+The documentation screenshots use a synthetic person-and-dog photograph and
+illustrative scores. They do not contain a personal image or claim benchmark
+results.
+
 ## Requirements
 
 - macOS 14 Sonoma or newer.

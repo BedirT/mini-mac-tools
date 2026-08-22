@@ -124,7 +124,10 @@ codesign --verify --deep --strict "$APP_BUNDLE"
 
 ARCHIVE="$OUTPUT_DIR/${APP}-${VERSION}.zip"
 ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$ARCHIVE"
-shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256"
+(
+  cd "$OUTPUT_DIR"
+  shasum -a 256 "$(basename "$ARCHIVE")" > "$(basename "$ARCHIVE").sha256"
+)
 
 printf 'package: %s\n' "$ARCHIVE"
 printf 'signature: %s\n' "$IDENTITY"

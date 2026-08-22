@@ -52,6 +52,26 @@ swift build --disable-sandbox --package-path "$APP_DIR" -c release --product "$A
 BIN_DIR="$(swift build --disable-sandbox --package-path "$APP_DIR" -c release --show-bin-path)"
 install -m 755 "$BIN_DIR/$APP" "$APP_BUNDLE/Contents/MacOS/$APP"
 
+# Keep optional app-owned helpers in the signed Resources directory. These are
+# source resources rather than SwiftPM bundles so command-line helpers can be
+# found from Bundle.main in both development and packaged builds.
+ANALYSIS_DIR="$APP_DIR/Sources/$APP/Analysis"
+if [[ -d "$ANALYSIS_DIR" ]]; then
+  mkdir -p "$APP_BUNDLE/Contents/Resources/Analysis"
+  for resource in analysis_engine.py bootstrap_runtime.sh pyproject.toml uv.lock README.md; do
+    if [[ -f "$ANALYSIS_DIR/$resource" ]]; then
+      cp "$ANALYSIS_DIR/$resource" "$APP_BUNDLE/Contents/Resources/Analysis/$resource"
+    fi
+  done
+  chmod 755 "$APP_BUNDLE/Contents/Resources/Analysis/bootstrap_runtime.sh"
+  UV_BINARY="$(command -v uv || true)"
+  if [[ -z "$UV_BINARY" ]]; then
+    printf 'Packaging %s requires uv so its first-run installer is self-contained.\n' "$APP" >&2
+    exit 1
+  fi
+  install -m 755 "$UV_BINARY" "$APP_BUNDLE/Contents/Resources/Analysis/uv"
+fi
+
 cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -72,7 +92,24 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-if [[ -f "$APP_DIR/Resources/AppIcon.icns" ]]; then
+if [[ -d "$APP_DIR/Resources/AppIcon.icon" ]]; then
+  ACTOOL="$(xcrun --find actool)"
+  ICON_BUILD_DIR="$OUTPUT_DIR/icon-build"
+  mkdir -p "$ICON_BUILD_DIR"
+  "$ACTOOL" "$APP_DIR/Resources/AppIcon.icon" \
+    --compile "$ICON_BUILD_DIR" \
+    --platform macosx \
+    --target-device mac \
+    --minimum-deployment-target "$MINIMUM_SYSTEM_VERSION" \
+    --app-icon AppIcon \
+    --output-partial-info-plist "$ICON_BUILD_DIR/partial.plist" \
+    --warnings \
+    --notices >/dev/null
+  install -m 644 "$ICON_BUILD_DIR/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+  install -m 644 "$ICON_BUILD_DIR/Assets.car" "$APP_BUNDLE/Contents/Resources/Assets.car"
+  /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string AppIcon' "$APP_BUNDLE/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c 'Add :CFBundleIconName string AppIcon' "$APP_BUNDLE/Contents/Info.plist"
+elif [[ -f "$APP_DIR/Resources/AppIcon.icns" ]]; then
   cp "$APP_DIR/Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
   /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string AppIcon' "$APP_BUNDLE/Contents/Info.plist"
 fi

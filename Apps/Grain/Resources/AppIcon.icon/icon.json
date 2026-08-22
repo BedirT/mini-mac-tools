@@ -1,0 +1,35 @@
+{
+  "fill" : "system-light",
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "01-Back.svg",
+          "name" : "01-Back"
+        },
+        {
+          "image-name" : "02-Middle.svg",
+          "name" : "02-Middle"
+        },
+        {
+          "image-name" : "03-Front.svg",
+          "name" : "03-Front"
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

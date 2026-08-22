@@ -13,7 +13,8 @@ A tool belongs here only when it can be described in one short sentence and has:
 - one primary window or menu-bar surface;
 - no accounts, backend, analytics, ads, or telemetry;
 - no network access unless that single tool's job strictly requires it;
-- no third-party runtime dependency when an Apple framework can do the work;
+- third-party dependencies are allowed when they materially enable the tool's
+  one narrow job; prefer Apple frameworks when they provide equivalent results;
 - no shared framework until at least two shipped tools duplicate meaningful code.
 
 If a requested feature turns an app into a product suite, stop and propose a
@@ -89,4 +90,3 @@ destructive Git commands to clean the checkout.
 For non-trivial work after initial repository bootstrap, use a task branch or
 isolated worktree. Keep commits narrow. Public releases and repository-setting
 changes are publication actions and require explicit owner authorization.
-

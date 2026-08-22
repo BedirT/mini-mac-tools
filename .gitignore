@@ -3,9 +3,11 @@
 .build/
 Apps/*/.build/
 Apps/*/.swiftpm/
+Apps/Grain/Sources/Grain/Analysis/.venv/
+Apps/Grain/Sources/Grain/Analysis/runtime/
+Apps/Grain/Sources/Grain/Analysis/__pycache__/
 dist/
 DerivedData/
 *.xcresult
 xcuserdata/
 *.xcuserstate
-

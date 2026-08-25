@@ -5,8 +5,8 @@
 <h1 align="center">Grain</h1>
 
 <p align="center">
-  Compare enhanced image variants, catch fidelity changes, choose the best
-  result, and preserve the original metadata. Image processing stays on your Mac.
+  A Mac app I made to compare AI-enhanced versions of old photos and figure
+  out what actually stayed true to the original.
 </p>
 
 <p align="center">
@@ -16,46 +16,75 @@
 
 ![Grain comparing an original image with two enhanced variants](Documentation/Screenshots/comparison-workspace.png)
 
-## What Grain Does
+## Why I Made This
 
-Image enhancement tools can make a photo look sharper while quietly changing
-a face, object, texture, or small detail. Grain puts the original and every
-enhanced version side by side so you can decide which result is actually worth
-keeping.
+I have old, blurry images that I want to clean up and enhance. I try them with
+GPT Image, Gemini, Adobe Firefly, and other tools, and they can produce versions
+that look much better at first glance.
 
-- Compare variants in **Grid**, **Pair**, **Flicker**, and **Diff** views.
-- Zoom and navigate every image with native trackpad gestures.
-- Review **Looks**, **How Close**, and **Overall** together.
-- Screen fidelity before visual quality influences the recommendation.
-- Choose the keeper yourself. Grain never replaces the final decision.
-- Copy the original metadata into a new copy without overwriting either input.
+The problem is that I cannot always tell what was genuinely recovered and what
+was simply made up. A face may look sharp but no longer look like the same
+person. Small objects, textures, and expressions can change. Sometimes an image
+looks realistic until I compare it closely with the original.
 
-## How It Works
+I did not want another tool that enhances the image for me. I wanted a way to
+investigate the results properly myself: put every version beside the original,
+zoom in, flicker between them, inspect the changed areas, look at a few useful
+measurements, and then make my own decision.
 
-1. Add the original image and one or more enhanced variants.
-2. Confirm which image is the original.
-3. Compare the images directly and review Grain's local analysis.
-4. Mark the variant you want to keep.
-5. Review the transferable tags and save a new copy with the original metadata.
+So I made Grain.
+
+## What I Use It For
+
+- Compare results from different image-enhancement tools in one place.
+- Check whether faces still look like the actual people in the original.
+- Look for details that may have been invented, removed, or changed.
+- Separate "this looks nicer" from "this still looks like the same image."
+- Pick the version I trust most instead of automatically accepting a score.
+- Carry the original photo metadata into a new copy of the version I keep.
+
+## Comparing Images
+
+Grain has a few different ways to investigate the same set of images:
+
+- **Grid** shows the original and all versions together.
+- **Pair** gives two images more room for close inspection.
+- **Flicker** switches between images so movement and changed details stand out.
+- **Diff** highlights areas that changed.
+- **Scores** keeps Looks, How Close, and Overall visible for every version.
+
+You can pinch to zoom and use two-finger scrolling to move around the images.
+The measurements are there to help with the investigation, not to make the
+final choice for you.
 
 ![Grain showing Looks, How Close, and Overall for every candidate](Documentation/Screenshots/scores.png)
 
+## Using Grain
+
+1. Add the original image and one or more enhanced versions.
+2. Confirm which one is the original.
+3. Compare them in Grid, Pair, Flicker, Diff, and Scores.
+4. Mark the version you want to keep.
+5. Review the metadata and save a new copy.
+
+Grain never overwrites the original or the enhanced image you picked.
+
 ## Analysis Packs
 
-Choose how much local analysis Grain should prepare:
+You can choose how deep Grain should go when checking the images:
 
-| Pack | Best for |
+| Pack | When I would use it |
 |---|---|
-| **Essential** | Faster everyday comparisons. |
-| **Balanced** | Portraits and group photos with additional face-preservation checks. |
-| **Full** | Slower, deeper investigation when a result needs more evidence. |
+| **Essential** | A quicker everyday comparison. |
+| **Balanced** | Portraits and group photos where I care about the faces. |
+| **Full** | A slower, deeper check when I am unsure about a result. |
 
-Balanced is the recommended default. Pack setup happens once, downloaded
-resources are reused, and you can switch packs later from the gear menu.
+Balanced is the default I recommend. Grain prepares a pack once, reuses what
+it downloaded, and lets you switch later from the gear menu.
 
-Grain's scores are comparison aids, not probabilities or universal quality
-ratings. A candidate that fails the selected pack's fidelity checks cannot
-become the automatic recommendation.
+The scores are not probabilities or a promise that an image is correct. If a
+version does not stay close enough to the original, Grain will not recommend it
+just because it looks cleaner or sharper.
 
 ## Install
 
@@ -64,47 +93,46 @@ become the automatic recommendation.
 3. Control-click Grain and choose **Open** the first time macOS asks you to
    confirm it.
 
-The current release is ad-hoc signed rather than notarized. Grain bundles its
-first-run installer, so you do not need Python, Homebrew, `uv`, or Terminal.
+The current release is ad-hoc signed rather than notarized. Grain includes its
+own first-run setup, so you do not need Python, Homebrew, `uv`, or Terminal.
 
 ### Requirements
 
 - macOS 14 Sonoma or newer.
-- Apple silicon recommended for local model inference.
-- Internet access during initial analysis-pack setup.
+- Apple silicon recommended for local model checks.
+- Internet access during the first analysis-pack setup.
 - Approximately 3 GB for Essential, 4 GB for Balanced, or 6-8 GB for Full.
 
-## Local and Safe by Design
+## Your Images Stay on Your Mac
 
-- Images and metadata are processed on your Mac and are never uploaded.
-- Grain has no account, analytics, ads, or telemetry.
-- Network access is used only to install the selected local analysis runtime
-  and model weights.
-- The original and keeper are never overwritten.
-- Metadata is written only to a new destination you choose.
-- The keeper's image data, format, dimensions, color profile, and orientation
-  remain intact while transferable EXIF, GPS, IPTC, TIFF, and XMP fields are
-  copied from the original.
+Grain does not upload your images or metadata. It has no account, analytics,
+ads, or telemetry. The only network use is downloading the local analysis
+tools and model files you choose to install.
 
-## Development
+When you merge metadata, Grain creates a new file in a location you choose. It
+keeps the selected image's format, dimensions, color profile, and orientation,
+then copies the transferable EXIF, GPS, IPTC, TIFF, and XMP fields from the
+original.
 
-Grain is a Swift 6 and SwiftUI app with a pinned local Python analysis worker.
-Build and test the app with:
+## Working on Grain
+
+Grain is built with Swift 6 and SwiftUI, with a local Python worker for the
+deeper image checks.
 
 ```sh
 scripts/verify.sh
 ```
 
-Prepare or check the full local research runtime with:
+To prepare or check the full local analysis setup:
 
 ```sh
 scripts/setup-grain-analysis.sh
 scripts/setup-grain-analysis.sh --check
 ```
 
-The detailed scoring, alignment, fidelity-gate, identity-check, and calibration
-contract lives in [the analysis methodology](sim_tool_research.md). See the
-[changelog](CHANGELOG.md) for release history.
+I keep the technical details about the measurements and thresholds in the
+[analysis methodology](sim_tool_research.md). Release history is in the
+[changelog](CHANGELOG.md).
 
 ## License
 

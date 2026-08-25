@@ -1,11 +1,9 @@
 .DS_Store
 .swiftpm/
 .build/
-Apps/*/.build/
-Apps/*/.swiftpm/
-Apps/Grain/Sources/Grain/Analysis/.venv/
-Apps/Grain/Sources/Grain/Analysis/runtime/
-Apps/Grain/Sources/Grain/Analysis/__pycache__/
+Sources/Grain/Analysis/.venv/
+Sources/Grain/Analysis/runtime/
+Sources/Grain/Analysis/__pycache__/
 dist/
 DerivedData/
 *.xcresult

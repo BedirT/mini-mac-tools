@@ -12,12 +12,9 @@ require_command xcodebuild
 require_command codesign
 require_command ditto
 
-APPS="$(app_names | paste -sd ', ' -)"
-[[ -n "$APPS" ]] || APPS="none"
-
 printf 'Repository: %s\n' "$(repo_root)"
 printf 'macOS:      %s\n' "$(sw_vers -productVersion)"
 printf 'Xcode:      %s\n' "$(xcodebuild -version | paste -sd ' ' -)"
 printf 'Swift:      %s\n' "$(swift --version 2>&1 | sed -n '1p')"
-printf 'Apps:       %s\n' "$APPS"
+printf 'App:        %s\n' "$(config_value DISPLAY_NAME)"
 printf 'doctor: OK\n'

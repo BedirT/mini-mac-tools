@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-  printf 'Usage: %s AppName\n' "$0" >&2
+if [[ $# -ne 0 ]]; then
+  printf 'Usage: %s\n' "$0" >&2
   exit 2
 fi
 
@@ -13,21 +13,14 @@ source "$SCRIPT_DIR/lib.sh"
 
 ROOT="$(repo_root)"
 configure_swift_caches
-APP="$1"
-resolve_apps "$APP" >/dev/null
-APP_DIR="$ROOT/Apps/$APP"
-CONFIG="$APP_DIR/app.conf"
-
-config_value() {
-  sed -n "s/^$1=//p" "$CONFIG"
-}
-
-APP_NAME="$(config_value APP_NAME)"
+APP_DIR="$ROOT"
+CONFIG="$ROOT/app.conf"
+APP="$(config_value APP_NAME)"
 DISPLAY_NAME="$(config_value DISPLAY_NAME)"
 BUNDLE_ID="$(config_value BUNDLE_ID)"
 MINIMUM_SYSTEM_VERSION="$(config_value MINIMUM_SYSTEM_VERSION)"
 
-if [[ "$APP_NAME" != "$APP" || ! "$DISPLAY_NAME" =~ ^[A-Za-z][A-Za-z0-9[:space:]-]*$ ||
+if [[ ! "$APP" =~ ^[A-Za-z][A-Za-z0-9]*$ || ! "$DISPLAY_NAME" =~ ^[A-Za-z][A-Za-z0-9[:space:]-]*$ ||
   ! "$BUNDLE_ID" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ||
   ! "$MINIMUM_SYSTEM_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
   printf 'Invalid app metadata: %s\n' "$CONFIG" >&2

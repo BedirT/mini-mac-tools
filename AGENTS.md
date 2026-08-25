@@ -1,65 +1,50 @@
-# Mini Mac Tools - Agent Operating Manual
+# Grain - Agent Operating Manual
 
-This repository contains **SUPER TINY** native macOS tools built with SwiftUI.
-Every app does one narrow job, runs locally, and is distributed from GitHub.
+Grain is a focused native macOS utility for comparing enhanced image variants,
+screening fidelity, choosing a keeper, and copying the original metadata into a
+new output file.
 
-## Prime Directive
+## Product Boundary
 
-Keep it tiny. The default answer to new architecture, dependencies, services,
-and abstractions is no.
+Keep Grain focused on this one workflow. It has one primary SwiftUI window, no
+accounts, backend, analytics, ads, telemetry, or image uploads. Network access
+is limited to installing the local analysis runtime and model weights.
 
-A tool belongs here only when it can be described in one short sentence and has:
-
-- one primary window or menu-bar surface;
-- no accounts, backend, analytics, ads, or telemetry;
-- no network access unless that single tool's job strictly requires it;
-- third-party dependencies are allowed when they materially enable the tool's
-  one narrow job; prefer Apple frameworks when they provide equivalent results;
-- no shared framework until at least two shipped tools duplicate meaningful code.
-
-If a requested feature turns an app into a product suite, stop and propose a
-separate repository instead.
+Third-party analysis dependencies are allowed when they materially improve the
+comparison job. Prefer Apple frameworks when they provide equivalent behavior.
+Do not add unrelated image editing, library management, cloud storage, or batch
+workflow features here.
 
 ## Repository Shape
 
 | Path | Purpose |
 |---|---|
-| `Apps/<AppName>/` | One independent Swift package and macOS executable. |
-| `Apps/<AppName>/Sources/` | SwiftUI entry point plus the smallest useful implementation. |
-| `Apps/<AppName>/Tests/` | Swift Testing coverage for non-visual behavior. |
-| `scripts/` | Small shared build, test, package, and release entry points. |
-| `dist/` | Generated `.app` bundles and release archives. Never commit it. |
+| `Sources/Grain/` | SwiftUI app and testable implementation. |
+| `Sources/Grain/Analysis/` | Pinned local Python research worker. |
+| `Tests/GrainTests/` | Swift Testing coverage for non-visual behavior. |
+| `Resources/` | App icon source assets. |
+| `Documentation/` | Screenshots and documentation assets. |
+| `scripts/` | Build, test, package, analysis setup, and release commands. |
+| `dist/` | Generated app bundles and archives. Never commit it. |
 
-Do not create Domain, Data, DesignSystem, Core, or Utilities modules by default.
-Start in the app target. Extract only after real complexity or duplication is
-visible in the code.
-
-## Adding an App
-
-Run:
-
-```sh
-scripts/new-app.sh "App Name" com.bedirt.app-name
-scripts/verify.sh AppName
-```
-
-App directory and Swift target names use the generated PascalCase identifier.
-Each app owns its version, README, tests, icon, and release history.
+Keep code in the app target until real complexity requires extraction. Do not
+create Domain, Data, DesignSystem, Core, or Utilities modules by default.
 
 ## Definition of Done
 
 Use the cheapest sufficient proof and report the exact commands run:
 
 1. Logic change: reproduce with a failing Swift Testing test, fix it, then run
-   `scripts/test.sh <AppName>`.
-2. Swift source change: run `scripts/lint.sh`.
-3. App change: run `scripts/build.sh <AppName>`.
+   `scripts/test.sh`.
+2. Python analysis change: run the focused worker tests under
+   `Sources/Grain/Analysis`.
+3. Swift source change: run `scripts/lint.sh` and `scripts/build.sh`.
 4. UI change: launch the built app and inspect the changed flow. Automated
    tests do not prove visual quality.
-5. Harness or cross-app change: run `scripts/verify.sh` and
-   `scripts/test-harness.sh`.
-6. Release: run `scripts/release.sh <AppName> <version>` only after the app has
-   been manually exercised and the owner has authorized publication.
+5. Repository or packaging change: run `scripts/verify.sh` and
+   `VERSION=0.0.0 scripts/package.sh`.
+6. Release: run `scripts/release.sh <version>` only after manual exercise and
+   explicit owner authorization.
 
 Never claim a command passed without running it. Never weaken or delete a test
 to make a change green.
@@ -70,23 +55,21 @@ to make a change green.
 - Use Swift 6 language mode and strict concurrency.
 - Prefer value types and plain functions. Add an observable model only when the
   view has meaningful state or behavior.
-- Keep `body` declarative; file, image, metadata, and other testable operations
+- Keep `body` declarative. File, image, metadata, and other testable operations
   belong in small non-view types.
 - Use structured concurrency. Do not introduce `DispatchQueue` or
   `@unchecked Sendable` to silence diagnostics.
-- Use platform-native controls, menus, keyboard shortcuts, drag and drop, file
-  pickers, accessibility labels, and undo where they improve the one core job.
-- Avoid persistence unless the tool truly needs it. Prefer user-selected files
-  and standard macOS storage APIs.
-- Do not add sandbox entitlements, signing capabilities, network domains, or
-  production credentials without explicit owner approval.
+- Prefer native controls, menus, shortcuts, drag and drop, file pickers,
+  accessibility labels, and undo where they improve the core job.
+- Do not add signing capabilities, production credentials, or new network
+  domains without explicit owner approval.
 
 ## Scope and Git Safety
 
-Implement exactly the requested tiny task. Put adjacent ideas in the handoff,
-not the diff. Preserve unrelated dirty work byte-for-byte and never use
-destructive Git commands to clean the checkout.
+Implement exactly the requested task. Put adjacent ideas in the handoff, not
+the diff. Preserve unrelated dirty work byte-for-byte and never use destructive
+Git commands to clean the checkout.
 
-For non-trivial work after initial repository bootstrap, use a task branch or
-isolated worktree. Keep commits narrow. Public releases and repository-setting
-changes are publication actions and require explicit owner authorization.
+For non-trivial work, use a task branch or isolated worktree. Keep commits
+narrow. Public releases and repository-setting changes require explicit owner
+authorization.

@@ -1,4 +1,4 @@
-.PHONY: doctor lint test build verify harness
+.PHONY: doctor lint test build verify package
 
 doctor:
 	@scripts/doctor.sh
@@ -15,6 +15,5 @@ build:
 verify:
 	@scripts/verify.sh
 
-harness:
-	@scripts/test-harness.sh
-
+package:
+	@scripts/package.sh

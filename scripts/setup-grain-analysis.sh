@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd -- "$SCRIPT_DIR/.." && git rev-parse --show-toplevel)"
-ANALYSIS_DIR="$ROOT/Apps/Grain/Sources/Grain/Analysis"
+ANALYSIS_DIR="$ROOT/Sources/Grain/Analysis"
 
 PYTHON_VERSION="${GRAIN_PYTHON_VERSION:-3.11}"
 RUNTIME_ROOT="${GRAIN_RUNTIME_ROOT:-$ANALYSIS_DIR/runtime}"

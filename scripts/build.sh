@@ -8,16 +8,7 @@ source "$SCRIPT_DIR/lib.sh"
 
 ROOT="$(repo_root)"
 configure_swift_caches
-APPS="$(resolve_apps "${1:-}")"
+APP="$(config_value APP_NAME)"
+swift build --disable-sandbox --package-path "$ROOT" --product "$APP"
 
-if [[ -z "$APPS" ]]; then
-  printf 'build: no apps yet\n'
-  exit 0
-fi
-
-while IFS= read -r app; do
-  printf '\n==> Building %s\n' "$app"
-  swift build --disable-sandbox --package-path "$ROOT/Apps/$app" --product "$app"
-done <<< "$APPS"
-
-printf '\nbuild: OK\n'
+printf 'build: OK\n'

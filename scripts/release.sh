@@ -2,16 +2,18 @@
 
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-  printf 'Usage: %s AppName 0.1.0\n' "$0" >&2
+if [[ $# -ne 1 ]]; then
+  printf 'Usage: %s 0.1.0\n' "$0" >&2
   exit 2
 fi
 
-APP="$1"
-VERSION="$2"
+VERSION="$1"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(git rev-parse --show-toplevel)"
-TAG="$APP-v$VERSION"
+# shellcheck source=lib.sh
+source "$SCRIPT_DIR/lib.sh"
+APP="$(config_value APP_NAME)"
+TAG="v$VERSION"
 
 if [[ -n "$(git -C "$ROOT" status --short)" ]]; then
   printf 'Refusing to release from a dirty worktree.\n' >&2
@@ -23,8 +25,8 @@ command -v gh >/dev/null 2>&1 || {
   exit 1
 }
 
-"$SCRIPT_DIR/verify.sh" "$APP"
-VERSION="$VERSION" "$SCRIPT_DIR/package.sh" "$APP"
+"$SCRIPT_DIR/verify.sh"
+VERSION="$VERSION" "$SCRIPT_DIR/package.sh"
 
 ARCHIVE="$ROOT/dist/$APP/${APP}-${VERSION}.zip"
 gh release create "$TAG" \

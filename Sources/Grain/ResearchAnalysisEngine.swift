@@ -873,8 +873,7 @@ nonisolated struct ResearchAnalysisEngine: Sendable {
     let currentDirectory = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
     let relativePaths = [
       "Analysis/analysis_engine.py",
-      "Apps/Grain/Analysis/analysis_engine.py",
-      "Apps/Grain/Sources/Grain/Analysis/analysis_engine.py",
+      "Sources/Grain/Analysis/analysis_engine.py",
     ]
     candidates.append(contentsOf: relativePaths.map { currentDirectory.appendingPathComponent($0) })
     return uniqueURLs(candidates)
